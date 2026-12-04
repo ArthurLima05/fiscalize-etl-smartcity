@@ -123,13 +123,22 @@ O Python que roda o dashboard precisa ter as dependências do MCP
 ## Agendamento (Prefect serve)
 
 `agendar.py` cria um deployment do flow por cidade (recife, olinda, jaboatao_dos_guararapes,
-paulista) com cron `*/5 * * * *` (a cada 5 minutos) e o mantém rodando:
+paulista) com cron `0 8 * * *` no fuso `America/Recife`: o pipeline roda **todo dia às 08h**
+(horário do Recife). Cada cidade é um deployment próprio, então uma falha em uma cidade não afeta
+as outras.
 
-```bash
-py agendar.py                  # a cada 5 minutos
-py agendar.py "0 * * * *"      # outro cron (ex.: a cada hora)
+São necessários **dois terminais**, os dois na raiz do projeto, com o Python que tem o Prefect
+instalado. O servidor do Prefect é obrigatório: sem ele o `agendar.py` encerra com
+`All connection attempts failed`.
+
+```powershell
+# Terminal 1: servidor do Prefect (guarda a agenda)
+$env:PREFECT_API_URL="http://127.0.0.1:4200/api"; py -m prefect server start
+
+# Terminal 2: agendamento
+$env:PREFECT_API_URL="http://127.0.0.1:4200/api"; py agendar.py
 ```
 
-O processo precisa ficar ligado (Ctrl+C encerra o agendamento). Use o Python que tem o
-Prefect instalado. Para acompanhar as execuções: `prefect server start` em outro terminal e
-abrir http://127.0.0.1:4200.
+Para outro horário, passe um cron no terminal 2 (ex.: `py agendar.py "0 */6 * * *"`, a cada 6 horas;
+o fuso continua sendo o do Recife). Os dois terminais precisam ficar abertos; Ctrl+C encerra. As
+execuções aparecem em http://127.0.0.1:4200.
