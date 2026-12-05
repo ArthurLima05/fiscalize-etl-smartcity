@@ -1,4 +1,4 @@
-fastmcp>=2.10,<3
+fastmcp>=2.10,<2.14
 openai
 psycopg2-binary
 python-dotenv
